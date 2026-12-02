@@ -26,11 +26,12 @@ function greetingText(language, userName) {
 }
 
 // El saludo se repite igual (mismo texto por idioma y nombre): el audio generado se
-// guarda en Redis y se reutiliza, gratis. La clave es el hash del texto, así que si el texto
-// cambia se genera de nuevo. El tope diario solo se gasta cuando de verdad hay que generarlo
+// guarda en Redis y se reutiliza, gratis. La clave es el hash de la voz + el texto, así que si
+// cambia cualquiera de los dos se genera de nuevo (al cambiar de voz no suena la anterior).
+// El tope diario solo se gasta cuando de verdad hay que generarlo
 const CACHE_SECONDS = 30 * 24 * 60 * 60
-const cacheKey = (kind, text) =>
-  `tts:${kind}:${createHash('sha256').update(text).digest('hex').slice(0, 32)}`
+const cacheKey = (kind, voiceId, text) =>
+  `tts:${kind}:${createHash('sha256').update(`${voiceId}\n${text}`).digest('hex').slice(0, 32)}`
 
 async function fromCache(key) {
   const [value] = await kv(['GET', key])
@@ -94,7 +95,7 @@ export async function POST(request) {
   try {
     if (kind === 'greeting') {
       const text = greetingText(language, userName)
-      return await cachedSpeech(cacheKey('greeting', text), {
+      return await cachedSpeech(cacheKey('greeting', voiceId, text), {
         visitor,
         bucket: 'greetings',
         max: DAILY_GREETINGS,
