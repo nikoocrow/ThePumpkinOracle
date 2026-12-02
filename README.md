@@ -275,3 +275,5 @@ Los colores existen dos veces (`tokens.css` y `theme/colors.js`); al cambiar uno
 ## Idioma
 
 Por defecto `en`; soportados `en`, `es`, `fr` y `ko`. El idioma elegido se guarda en `localStorage` con la clave `oraculo-lang`.
+
+Last deploy: 2026-12-02
